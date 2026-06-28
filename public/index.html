@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Junior Academy 🫀</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB; --surface:#FFF; --card:#FFF; --card2:#F0F3FA; --card3:#E8EDF8;
+  --border:rgba(30,60,140,.09); --border2:rgba(30,60,140,.17);
+  --red:#D93251; --red2:#FF6B8A; --redbg:rgba(217,50,81,.07); --redborder:rgba(217,50,81,.2);
+  --teal:#0A8A70; --teal2:#00C9A7; --tealbg:rgba(10,138,112,.07); --tealborder:rgba(10,138,112,.22);
+  --blue:#1A6FD4; --bluebg:rgba(26,111,212,.07); --blueborder:rgba(26,111,212,.2);
+  --gold:#B8760A; --goldbg:rgba(184,118,10,.08); --goldborder:rgba(184,118,10,.22);
+  --purple:#6B4FD8; --text:#0F1F3D; --text2:#3D5280; --muted:#7A88A8;
+  --H:'Fraunces',Georgia,serif; --B:'Plus Jakarta Sans',system-ui,sans-serif;
+  --shadow:0 2px 16px rgba(15,31,61,.07); --shadow2:0 8px 32px rgba(15,31,61,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--B);background:var(--bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.6;}
+
+/* ── CALENDAR STRIP ── */
+.cal-strip{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.cal-strip::-webkit-scrollbar{height:0;}
+.cal-day{flex-shrink:0;width:60px;text-align:center;border-radius:12px;padding:8px 4px;cursor:pointer;border:1.5px solid var(--border);background:var(--card2);transition:.18s;}
+.cal-day:hover{border-color:var(--border2);background:var(--surface);}
+.cal-day.today{border-color:var(--red);background:var(--redbg);}
+.cal-day.done{border-color:var(--teal);background:var(--tealbg);}
+.cal-day.active{border-color:var(--blue);background:var(--bluebg);box-shadow:0 2px 10px rgba(26,111,212,.15);}
+.cal-dow{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;}
+.cal-num{font-family:var(--H);font-size:18px;color:var(--text);margin-bottom:3px;}
+.cal-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);margin:0 auto;visibility:hidden;}
+.cal-day.done .cal-dot{visibility:visible;}
+.cal-day.today .cal-dot{visibility:visible;background:var(--red);}
+.cal-lbl{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 10px rgba(15,31,61,.06);}
+.t-logo{display:flex;align-items:center;gap:9px;}
+.t-logo-ico{font-size:22px;animation:beat 1.7s ease-in-out infinite;}
+@keyframes beat{0%,100%{transform:scale(1)}40%{transform:scale(1.1)}60%{transform:scale(1.04)}}
+.t-logo-text{font-family:var(--H);font-size:19px;color:var(--text);}
+.t-logo-sub{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;}
+.t-nav{display:flex;gap:3px;}
+.tnav{padding:7px 13px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--B);background:transparent;color:var(--muted);transition:.15s;}
+.tnav:hover{color:var(--text);background:var(--card2);}
+.tnav.on{background:var(--redbg);color:var(--red);}
+.t-chips{display:flex;gap:7px;align-items:center;}
+.chip{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:50px;font-size:12px;font-weight:700;border:1px solid var(--border2);background:var(--card2);color:var(--text2);}
+.chip.xp{border-color:var(--blueborder);background:var(--bluebg);color:var(--blue);}
+.chip.streak{border-color:var(--goldborder);background:var(--goldbg);color:var(--gold);}
+
+/* ── LOADING STATE ── */
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px;}
+.loading-state .spin{font-size:40px;animation:beat 1.2s ease-in-out infinite;}
+.loading-state p{font-size:15px;font-weight:600;color:var(--text2);}
+.loading-state small{font-size:13px;color:var(--muted);}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px;max-width:920px;margin:0 auto;}
+.page.on{display:block;}
+.ph{margin-bottom:22px;}
+.ph h2{font-family:var(--H);font-size:25px;color:var(--text);margin-bottom:3px;}
+.ph p{font-size:14px;color:var(--text2);}
+
+/* ── HOME ── */
+.welcome{background:linear-gradient(135deg,rgba(217,50,81,.07),rgba(26,111,212,.04));border:1px solid var(--redborder);border-radius:18px;padding:24px 28px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.welcome::after{content:'🫀';position:absolute;right:22px;font-size:88px;opacity:.06;animation:beat 1.7s ease-in-out infinite;}
+.w-h{font-family:var(--H);font-size:22px;margin-bottom:5px;}
+.w-h span{color:var(--red);}
+.w-p{font-size:14px;color:var(--text2);max-width:400px;}
+.w-badge{flex-shrink:0;background:var(--goldbg);border:1px solid var(--goldborder);border-radius:14px;padding:14px 20px;text-align:center;min-width:130px;}
+.w-badge .wbl{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:2px;}
+.w-badge .wbn{font-family:var(--H);font-size:15px;color:var(--text);}
+.w-badge .wba{font-size:11px;color:var(--muted);}
+
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;box-shadow:var(--shadow);}
+.sc .si{font-size:20px;margin-bottom:6px;}
+.sc .sv{font-family:var(--H);font-size:22px;color:var(--text);margin-bottom:1px;}
+.sc .sl{font-size:12px;color:var(--text2);}
+
+.xp-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.xpr{display:flex;justify-content:space-between;margin-bottom:8px;}
+.xpr span{font-size:13px;font-weight:600;color:var(--text2);}
+.xpr strong{font-size:13px;font-weight:800;color:var(--gold);}
+.xpt{height:8px;background:var(--card3);border-radius:8px;overflow:hidden;}
+.xpf{height:100%;background:linear-gradient(90deg,#F5A623,var(--red));border-radius:8px;transition:width 1s ease;}
+
+/* ── LESSON CARD ── */
+.lesson-card{background:var(--card);border:1.5px solid var(--tealborder);border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow);}
+.lc-head{background:linear-gradient(135deg,rgba(10,138,112,.07),rgba(26,111,212,.03));padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;justify-content:space-between;}
+.lc-head-left{display:flex;align-items:center;gap:12px;}
+.lc-icon{font-size:28px;}
+.lc-title{font-family:var(--H);font-size:16px;color:var(--text);}
+.lc-sub{font-size:12px;color:var(--muted);}
+.lc-body{padding:0;}
+
+/* ── PHASE BAR ── */
+.phase-bar{display:flex;border-bottom:1px solid var(--border);}
+.phase-step{flex:1;padding:9px 6px;text-align:center;font-size:11px;font-weight:700;background:var(--card2);color:var(--muted);border-right:1px solid var(--border);cursor:pointer;transition:.15s;}
+.phase-step:last-child{border-right:none;}
+.phase-step.active{background:var(--bluebg);color:var(--blue);}
+.phase-step.done{background:var(--tealbg);color:var(--teal);}
+.phase-step .pn{font-size:14px;margin-bottom:2px;}
+.phase-content{padding:18px 20px;}
+
+/* ── LEARN PHASE ── */
+.learn-block{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;}
+.lb-icon{font-size:26px;margin-bottom:8px;}
+.lb-h{font-family:var(--H);font-size:16px;color:var(--text);margin-bottom:7px;}
+.lb-p{font-size:14px;color:var(--text2);line-height:1.75;}
+.lb-p strong{color:var(--text);font-weight:700;}
+.analogy{background:var(--bluebg);border:1.5px solid var(--blueborder);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--blue);font-weight:600;margin-bottom:11px;line-height:1.6;}
+.fun-fact{background:var(--tealbg);border:1.5px solid var(--tealborder);border-radius:11px;padding:12px 15px;font-size:14px;color:var(--teal);font-weight:600;margin-bottom:11px;line-height:1.6;display:flex;gap:8px;}
+
+/* ── MC PRACTICE / TEST ── */
+.mc-q{font-family:var(--H);font-size:16px;color:var(--text);line-height:1.4;margin-bottom:13px;}
+.mc-opts{display:flex;flex-direction:column;gap:8px;}
+.mc-opt{padding:12px 15px;background:var(--card2);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;transition:.15s;color:var(--text);}
+.mc-opt:hover{background:var(--surface);border-color:var(--blue);}
+.mc-opt.correct{background:var(--tealbg);border-color:var(--teal);color:var(--teal);}
+.mc-opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);}
+.opt-k{width:24px;height:24px;border-radius:6px;background:rgba(15,31,61,.08);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.mc-fb{margin-top:11px;padding:11px 15px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.6;display:none;}
+.mc-fb.ok{display:block;background:var(--tealbg);border:1px solid var(--tealborder);color:var(--teal);}
+.mc-fb.no{display:block;background:var(--redbg);border:1px solid var(--redborder);color:var(--red);}
+.hint-btn{background:var(--goldbg);border:1px solid var(--goldborder);color:var(--gold);font-size:12px;font-weight:700;padding:5px 12px;border-radius:50px;cursor:pointer;font-family:var(--B);margin-bottom:10px;}
+.hint-box{background:var(--goldbg);border:1px solid var(--goldborder);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--gold);font-weight:600;margin-bottom:10px;display:none;}
+.hint-box.show{display:block;}
+.practice-intro{background:var(--bluebg);border:1px solid var(--blueborder);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--blue);font-weight:600;margin-bottom:12px;}
+
+/* ── DRAG ── */
+.drag-list{display:flex;flex-direction:column;gap:6px;}
+.drag-item{padding:11px 14px;background:var(--surface);border:1.5px solid var(--border2);border-radius:9px;cursor:grab;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--text);transition:.15s;user-select:none;}
+.drag-item.dragging{opacity:.35;border-style:dashed;}
+.drag-item.correct-pos{border-color:var(--teal);background:var(--tealbg);color:var(--teal);}
+.drag-handle{color:var(--muted);}
+
+/* ── MATCH ── */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.match-col-h{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;margin-bottom:7px;}
+.match-item{padding:9px 12px;background:var(--card2);border:1.5px solid var(--border2);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;margin-bottom:6px;transition:.15s;text-align:center;color:var(--text);}
+.match-item:hover{border-color:var(--purple);background:rgba(107,79,216,.07);}
+.match-item.sel{border-color:var(--blue);background:var(--bluebg);color:var(--blue);}
+.match-item.ok{border-color:var(--teal);background:var(--tealbg);color:var(--teal);cursor:default;}
+.match-item.no{border-color:var(--red);background:var(--redbg);color:var(--red);}
+
+/* ── FLASHCARD ── */
+.fc-wrap{width:100%;height:180px;perspective:1000px;cursor:pointer;margin-bottom:10px;}
+.fc-inner{width:100%;height:100%;position:relative;transition:transform .5s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+.fc-inner.flip{transform:rotateY(180deg);}
+.fc-side{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.fc-front{background:linear-gradient(135deg,#EBF0FF,#F8F9FF);border:1.5px solid var(--border2);}
+.fc-back{background:linear-gradient(135deg,rgba(10,138,112,.07),#F2FAF8);border:1.5px solid var(--tealborder);transform:rotateY(180deg);}
+.fc-lbl{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:9px;}
+.fc-front .fc-lbl{color:var(--blue);}
+.fc-back .fc-lbl{color:var(--teal);}
+.fc-q{font-family:var(--H);font-size:15px;text-align:center;color:var(--text);line-height:1.3;}
+.fc-a{font-size:13px;font-weight:600;text-align:center;color:var(--text2);line-height:1.6;}
+.fc-hint{font-size:11px;color:var(--muted);margin-top:8px;font-weight:600;}
+.fc-nav{display:flex;align-items:center;gap:11px;justify-content:center;}
+.fcb{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border2);background:var(--card2);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.fcb:hover{border-color:var(--blue);background:var(--bluebg);}
+.fc-ctr{font-size:13px;font-weight:700;color:var(--muted);}
+
+/* ── ER CASE ── */
+.er-header{background:linear-gradient(135deg,rgba(217,50,81,.07),rgba(192,90,16,.04));border:1.5px solid var(--redborder);border-radius:13px;padding:14px 17px;margin-bottom:12px;}
+.er-badge{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--red);text-transform:uppercase;margin-bottom:5px;}
+.er-scenario{font-family:var(--H);font-size:15px;color:var(--text);line-height:1.4;}
+.vitals-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.vital{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;}
+.vital .vl{font-size:11px;font-weight:700;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.vital .vv{font-size:13px;font-weight:700;color:var(--text);}
+.vital .vv.crit{color:var(--red);}
+.er-q{font-family:var(--H);font-size:16px;color:var(--text);margin-bottom:11px;line-height:1.35;}
+.er-choices{display:flex;flex-direction:column;gap:7px;}
+.er-ch{padding:11px 15px;background:var(--card2);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:flex-start;transition:.15s;color:var(--text);}
+.er-ch:hover{background:var(--surface);border-color:var(--red);}
+.er-ch.ok{background:var(--tealbg);border-color:var(--teal);color:var(--teal);}
+.er-ch.no{background:var(--redbg);border-color:var(--red);color:var(--red);}
+.er-ch-num{width:24px;height:24px;border-radius:6px;background:rgba(15,31,61,.08);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;margin-top:1px;}
+.er-fb{margin-top:10px;padding:12px 15px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.65;display:none;}
+.er-fb.ok{display:block;background:var(--tealbg);border:1px solid var(--tealborder);color:var(--teal);}
+.er-fb.no{display:block;background:var(--redbg);border:1px solid var(--redborder);color:var(--red);}
+.er-progress{display:flex;gap:5px;margin-bottom:14px;}
+.er-pd{flex:1;height:4px;border-radius:4px;background:var(--card3);}
+.er-pd.done{background:var(--teal);}
+.er-pd.active{background:var(--blue);}
+.debrief{background:linear-gradient(135deg,rgba(10,138,112,.07),rgba(26,111,212,.04));border:1.5px solid var(--tealborder);border-radius:13px;padding:16px 18px;margin-bottom:12px;}
+.debrief h3{font-family:var(--H);font-size:15px;color:var(--text);margin-bottom:8px;}
+.debrief p{font-size:13px;color:var(--text2);line-height:1.7;}
+
+/* ── TUTOR PAGE ── */
+.tutor-layout{display:grid;grid-template-columns:1fr 270px;gap:16px;height:calc(100vh - 180px);min-height:400px;}
+.chat-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow);}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.ai-av{width:36px;height:36px;background:linear-gradient(135deg,var(--red),var(--red2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 3px 10px rgba(217,50,81,.2);}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.chat-msgs::-webkit-scrollbar{width:4px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+.msg{display:flex;gap:8px;}
+.msg.user{flex-direction:row-reverse;}
+.msg-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px;}
+.msg-ai .msg-av{background:linear-gradient(135deg,var(--red),var(--red2));}
+.msg-user .msg-av{background:var(--card2);border:1px solid var(--border2);}
+.msg-bubble{max-width:78%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.65;}
+.msg-ai .msg-bubble{background:var(--card2);border:1px solid var(--border);border-top-left-radius:3px;}
+.msg-user .msg-bubble{background:linear-gradient(135deg,rgba(217,50,81,.12),rgba(255,107,138,.08));border:1px solid var(--redborder);border-top-right-radius:3px;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:beat 1.2s ease-in-out infinite;}
+.chat-inp-area{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.chat-inp{flex:1;background:var(--card2);border:1.5px solid var(--border2);border-radius:10px;padding:10px 13px;color:var(--text);font-size:13px;font-family:var(--B);outline:none;resize:none;height:42px;transition:.2s;}
+.chat-inp:focus{border-color:var(--blue);}
+.send-btn{width:42px;height:42px;background:linear-gradient(135deg,var(--red),var(--red2));border:none;border-radius:10px;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(217,50,81,.25);transition:.15s;}
+.send-btn:hover{transform:scale(1.05);}
+.tutor-side{display:flex;flex-direction:column;gap:12px;overflow-y:auto;}
+.panel-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
+.panel-card h4{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;margin-bottom:11px;}
+.topic-chip{display:inline-block;padding:5px 10px;border-radius:50px;font-size:11px;font-weight:600;margin:3px;cursor:pointer;border:1px solid var(--border2);background:var(--card2);color:var(--text2);transition:.15s;}
+.topic-chip:hover{border-color:var(--red);color:var(--red);background:var(--redbg);}
+.sk-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.sk-row:last-child{margin-bottom:0;}
+.sk-name{font-size:12px;font-weight:600;flex:1;color:var(--text);}
+.sk-bar{flex:2;height:4px;background:var(--card3);border-radius:4px;overflow:hidden;}
+.sk-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.sk-pct{font-size:11px;font-weight:700;color:var(--muted);width:28px;text-align:right;}
+
+/* ── PROGRESS PAGE ── */
+.prog-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px;}
+.ring-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.ring-card h4{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;}
+.ring-val{font-family:var(--H);font-size:20px;color:var(--text);}
+.ring-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+svg.ring{transform:rotate(-90deg);flex-shrink:0;}
+.log-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.log-item:last-child{border-bottom:none;}
+
+/* ── BADGES ── */
+.rank-display{background:linear-gradient(135deg,var(--goldbg),rgba(217,50,81,.04));border:1px solid var(--goldborder);border-radius:16px;padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;gap:16px;}
+.rank-icon{font-size:48px;}
+.rank-info h2{font-family:var(--H);font-size:19px;color:var(--text);margin-bottom:3px;}
+.rank-info p{font-size:13px;color:var(--text2);}
+.rank-next{font-size:12px;font-weight:700;color:var(--gold);margin-top:5px;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.badge-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow);}
+.badge-item.earned{border-color:var(--goldborder);background:var(--goldbg);}
+.badge-item.earned:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.bi{font-size:32px;margin-bottom:6px;display:block;filter:grayscale(.75);}
+.badge-item.earned .bi{filter:none;}
+.bn{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px;}
+.badge-item.earned .bn{color:var(--gold);}
+.bd{font-size:10px;color:var(--muted);}
+
+/* ── BUTTONS ── */
+.btn{padding:11px 20px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--B);transition:.18s;}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 3px 12px rgba(217,50,81,.25);}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;box-shadow:0 3px 12px rgba(10,138,112,.2);}
+.btn-teal:hover{transform:translateY(-2px);}
+.btn-blue{background:linear-gradient(135deg,var(--blue),#4DA6FF);color:#fff;}
+.btn-ghost{background:var(--card2);color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--card3);}
+.btn-full{width:100%;margin-top:12px;}
+
+/* ── CONFETTI ── */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+.conf{position:absolute;border-radius:2px;animation:confFall linear forwards;}
+@keyframes confFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ── XP POP ── */
+.xp-pop{position:fixed;top:70px;right:20px;background:linear-gradient(135deg,#F5A623,var(--red));color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:50px;z-index:500;pointer-events:none;display:none;}
+.xp-pop.show{display:block;animation:popUp .3s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes popUp{from{transform:translateY(8px) scale(.9);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:11px 15px;font-size:13px;font-weight:700;color:var(--text);z-index:9998;display:none;gap:7px;box-shadow:var(--shadow2);}
+.toast.show{display:flex;animation:popUp .25s cubic-bezier(.175,.885,.32,1.275);}
+
+/* ── SYNC INDICATOR ── */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);margin-left:6px;display:inline-block;}
+.sync-dot.saving{background:var(--gold);box-shadow:0 0 6px var(--gold);animation:beat .8s ease-in-out infinite;}
+.sync-dot.error{background:var(--red);}
+
+@media(max-width:700px){
+  .stats4{grid-template-columns:1fr 1fr;}
+  .prog-rings{grid-template-columns:1fr;}
+  .tutor-layout{grid-template-columns:1fr;}
+  .tutor-side{display:none;}
+  .vitals-grid{grid-template-columns:1fr;}
+  .match-wrap{grid-template-columns:1fr;}
+  .t-nav{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="confetti"></div>
+<div class="xp-pop" id="xpPop"></div>
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="t-logo">
+    <span class="t-logo-ico">🫀</span>
+    <div><div class="t-logo-text">Dr. Junior</div><div class="t-logo-sub">Future Cardiologist</div></div>
+  </div>
+  <div class="t-nav">
+    <button class="tnav on"  onclick="goPage('home',this)">🏠 Home</button>
+    <button class="tnav"     onclick="goPage('tutor',this)">🤖 AI Tutor</button>
+    <button class="tnav"     onclick="goPage('er',this)">🚨 ER Room</button>
+    <button class="tnav"     onclick="goPage('badges',this)">🏆 Badges</button>
+    <button class="tnav"     onclick="goPage('progress',this)">📊 Progress</button>
+  </div>
+  <div class="t-chips">
+    <span style="font-size:12px;color:var(--muted);font-weight:600;">🍁 Ontario</span>
+    <div class="chip streak">🔥 <span id="tcStr">0</span></div>
+    <div class="chip xp">⚡ <span id="tcXP">0</span> XP</div>
+    <span class="sync-dot" id="syncDot" title="Data synced"></span>
+  </div>
+</div>
+
+<!-- CALENDAR STRIP -->
+<div class="cal-strip" id="calStrip"></div>
+
+<!-- PAGES -->
+<div class="page on" id="page-home">
+  <div class="welcome">
+    <div>
+      <div class="w-h">Hey <span id="wName">Malik</span>! 👋</div>
+      <div class="w-p" id="wMsg">Ready for today's 15 minutes? Every session gets you one step closer to saving hearts.</div>
+    </div>
+    <div class="w-badge">
+      <div class="wbl">Stage</div>
+      <div class="wbn" id="wStage">Explorer</div>
+      <div class="wba" id="wAgeRange">Ages 10–12</div>
+    </div>
+  </div>
+  <div class="stats4">
+    <div class="sc"><div class="si">📅</div><div class="sv" id="hSess">0</div><div class="sl">Sessions</div></div>
+    <div class="sc"><div class="si">🔥</div><div class="sv" id="hStr">0</div><div class="sl">Streak</div></div>
+    <div class="sc"><div class="si">🎯</div><div class="sv" id="hAcc">—</div><div class="sl">Accuracy</div></div>
+    <div class="sc"><div class="si">🚨</div><div class="sv" id="hCases">0</div><div class="sl">ER cases</div></div>
+  </div>
+  <div class="xp-card">
+    <div class="xpr"><span>Stage progress</span><strong id="hXPLbl">0 / 500 XP</strong></div>
+    <div class="xpt"><div class="xpf" id="hXPBar" style="width:0%"></div></div>
+  </div>
+  <!-- Today's lesson area -->
+  <div id="homeLessonArea"></div>
+</div>
+
+<div class="page" id="page-tutor">
+  <div class="ph"><h2>🤖 AI Tutor</h2><p>Ask anything — Dr. AI adapts to your age and stage automatically.</p></div>
+  <div class="tutor-layout">
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="ai-av">🩺</div>
+        <div><div style="font-family:var(--H);font-size:14px;font-weight:700;">Dr. AI</div><div style="font-size:11px;color:var(--teal);font-weight:600;">● Ready to teach</div></div>
+        <div style="margin-left:auto;width:7px;height:7px;background:var(--teal);border-radius:50%;box-shadow:0 0 7px var(--teal);animation:beat 2s ease-in-out infinite;"></div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-inp-area">
+        <textarea class="chat-inp" id="chatInp" placeholder='Ask anything — "What is the aorta?" or "Teach me something!"' rows="1" onkeydown="handleChatKey(event)"></textarea>
+        <button class="send-btn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+    <div class="tutor-side">
+      <div class="panel-card"><h4>Quick Topics</h4><div id="quickTopics"></div></div>
+      <div class="panel-card"><h4>Skills</h4><div id="tutorSkills"></div></div>
+      <div class="panel-card">
+        <h4>Session</h4>
+        <div style="font-size:13px;display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text2)">Messages</span><strong id="chatMsgCount">0</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text2)">XP earned</span><strong style="color:var(--gold)" id="chatXP">0</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-er">
+  <div class="ph"><h2>🚨 Emergency Room</h2><p>Today's AI-generated Ontario hospital case. New case every day!</p></div>
+  <div id="erArea"></div>
+</div>
+
+<div class="page" id="page-badges">
+  <div id="rankDisplay"></div>
+  <div id="badgesContent"></div>
+</div>
+
+<div class="page" id="page-progress">
+  <div class="ph"><h2>📊 Progress</h2><p>Your journey so far.</p></div>
+  <div class="prog-rings">
+    <div class="ring-card"><svg class="ring" width="56" height="56"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--card3)" stroke-width="5"/><circle id="rStg" cx="28" cy="28" r="22" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="138" stroke-dashoffset="138" stroke-linecap="round" style="transition:stroke-dashoffset 1.2s ease"/></svg><div><h4>Stage</h4><div class="ring-val" id="rStgV">0%</div><div class="ring-sub">Progress</div></div></div>
+    <div class="ring-card"><svg class="ring" width="56" height="56"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--card3)" stroke-width="5"/><circle id="rAcc" cx="28" cy="28" r="22" fill="none" stroke="var(--teal)" stroke-width="5" stroke-dasharray="138" stroke-dashoffset="138" stroke-linecap="round" style="transition:stroke-dashoffset 1.2s ease"/></svg><div><h4>Accuracy</h4><div class="ring-val" id="rAccV">—</div><div class="ring-sub">Quiz avg</div></div></div>
+    <div class="ring-card"><svg class="ring" width="56" height="56"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--card3)" stroke-width="5"/><circle id="rStr" cx="28" cy="28" r="22" fill="none" stroke="#F5A623" stroke-width="5" stroke-dasharray="138" stroke-dashoffset="138" stroke-linecap="round" style="transition:stroke-dashoffset 1.2s ease"/></svg><div><h4>Streak</h4><div class="ring-val" id="rStrV">0</div><div class="ring-sub">Days 🔥</div></div></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);">
+    <div style="font-family:var(--H);font-size:15px;margin-bottom:13px;">🧠 Skills</div>
+    <div id="pgSk" style="display:flex;flex-direction:column;gap:9px;"></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);">
+    <div style="font-family:var(--H);font-size:15px;margin-bottom:13px;">🕒 Activity Log</div>
+    <div id="pgLog"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════
+const STAGES=[
+  {id:1,name:'Explorer',       age:'Ages 10–12',color:'#0A8A70',xp:500},
+  {id:2,name:'Investigator',   age:'Ages 12–14',color:'#1A6FD4',xp:1500},
+  {id:3,name:'Junior Scientist',age:'Ages 14–16',color:'#B8760A',xp:3500},
+  {id:4,name:'Pre-Med Scholar',age:'Ages 16–18',color:'#6B4FD8',xp:7000},
+  {id:5,name:'Med School Ready',age:'University+',color:'#D93251',xp:99999},
+];
+const RANKS=[
+  {xp:0,    title:'Medical Student',icon:'📚',next:'Earn 100 XP → Intern'},
+  {xp:100,  title:'Intern',          icon:'🩺',next:'Earn 300 XP → Resident'},
+  {xp:300,  title:'Resident',        icon:'🥼',next:'Earn 700 XP → Fellow'},
+  {xp:700,  title:'Fellow',          icon:'⚕️', next:'Earn 1500 XP → Attending'},
+  {xp:1500, title:'Attending',       icon:'👨‍⚕️',next:'Earn 3000 XP → Consultant'},
+  {xp:3000, title:'Consultant',      icon:'🏥',next:'Earn 6000 XP → Chief of Cardiology'},
+  {xp:6000, title:'Chief of Cardiology',icon:'🌟',next:'You reached the top! 🎉'},
+];
+const SKILLS=[
+  {name:'Cardiology',  icon:'🫀',color:'#D93251'},
+  {name:'Biology',     icon:'🧬',color:'#0A8A70'},
+  {name:'Chemistry',   icon:'⚗️', color:'#B8760A'},
+  {name:'Physics',     icon:'⚡',color:'#1A6FD4'},
+  {name:'Anatomy',     icon:'🦴',color:'#6B4FD8'},
+  {name:'Clinical',    icon:'🧠',color:'#C05A10'},
+];
+const ALL_BADGES=[
+  {id:'b1',name:'First Lesson',  icon:'⭐',desc:'Complete first lesson',   check:S=>S.sessions>=1},
+  {id:'b2',name:'On a Roll',     icon:'🔥',desc:'Complete 5 sessions',     check:S=>S.sessions>=5},
+  {id:'b3',name:'Heart Explorer',icon:'🫀',desc:'100 XP earned',           check:S=>S.totalXP>=100},
+  {id:'b4',name:'First ER Case', icon:'🚑',desc:'Solve first ER case',     check:S=>S.casesSolved>=1},
+  {id:'b5',name:'Case Master',   icon:'🏥',desc:'Solve 5 ER cases',        check:S=>S.casesSolved>=5},
+  {id:'b6',name:'3-Day Streak',  icon:'💪',desc:'3 days in a row',         check:S=>S.streak>=3},
+  {id:'b7',name:'7-Day Streak',  icon:'🔥',desc:'7 days in a row',         check:S=>S.streak>=7},
+  {id:'b8',name:'500 XP',        icon:'⚡',desc:'Earn 500 XP',             check:S=>S.totalXP>=500},
+  {id:'b9',name:'Quiz Champion', icon:'🏆',desc:'10 correct answers',      check:S=>S.quizRight>=10},
+  {id:'b10',name:'Investigator', icon:'🔬',desc:'Stage 2 unlocked',        check:S=>S.totalXP>=500},
+];
+const QUICK_TOPICS=[
+  ['Heart chambers','Blood types','What is a pulse?','Why exercise helps','Heart valves explained'],
+  ['Coronary arteries','ECG basics','Blood pressure','Atherosclerosis','Heart failure intro'],
+  ['Cardiac action potential','Beta-blockers','Troponin test','Echocardiography','STEMI vs NSTEMI'],
+  ['ECG interpretation','PCI procedure','ACE inhibitors','Canadian guidelines','Cardiogenic shock'],
+  ['Advanced haemodynamics','Cardiac genetics','Heart transplant','AI in cardiology','Cardio-oncology'],
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let S = {
+  name:'Malik', dob:'2014-09-08', totalXP:0, sessions:0,
+  quizRight:0, quizTotal:0, streak:0, lastDate:null,
+  startDate:new Date().toISOString().split('T')[0],
+  casesSolved:0, earnedBadges:[],
+  skills:{Cardiology:10,Biology:8,Chemistry:5,Physics:5,Anatomy:8,Clinical:5},
+  log:[], completedDays:{}, lessonPhases:{}, erSteps:{},
+};
+
+let saveTimer=null, chatHistory=[], chatMsgCount=0, chatXPCount=0;
+let _practiceData=null, _testData=null, _fcData=null, _fcIdx=0;
+let _matchPairs=null, _matchSel=-1, _matchDone=0;
+let _erCase=null, _erStep=0, _erDate=null;
+let _currentLesson=null, _currentDate=null;
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+async function init(){
+  setSyncState('saving');
+  try{
+    const res = await fetch('/api/progress');
+    const data = await res.json();
+    if(data.data && Object.keys(data.data).length>0){
+      S = {...S, ...data.data};
+      S.name = 'Malik'; S.dob = '2014-09-08'; // always keep locked
+    }
+    setSyncState('ok');
+  }catch(e){
+    setSyncState('error');
+    toast('📱 Offline — progress saved locally as backup');
+  }
+  renderAll();
+  buildCalendar();
+  loadDay(today());
+}
+
+function renderAll(){
+  renderHome();
+  updateChips();
+}
+
+// ════════════════════════════════════════════
+// SAVE
+// ════════════════════════════════════════════
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProgress, 2000);
+}
+
+async function saveProgress(){
+  setSyncState('saving');
+  try{
+    await fetch('/api/progress',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({data: S})
+    });
+    setSyncState('ok');
+  }catch(e){
+    setSyncState('error');
+  }
+}
+
+function setSyncState(state){
+  const dot = document.getElementById('syncDot');
+  if(!dot)return;
+  dot.className = 'sync-dot' + (state==='saving'?' saving':state==='error'?' error':'');
+  dot.title = state==='ok'?'Data synced online ✅':state==='saving'?'Saving...':'Sync error — check connection';
+}
+
+// ════════════════════════════════════════════
+// AGE / STAGE
+// ════════════════════════════════════════════
+function getAge(){
+  const d=new Date('2014-09-08'),n=new Date();
+  let a=n.getFullYear()-d.getFullYear();
+  if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;
+  return Math.max(10,a);
+}
+function getStage(){
+  const ag=getAge(),xp=S.totalXP;
+  if(ag<12||xp<500) return STAGES[0];
+  if(ag<14||xp<1500)return STAGES[1];
+  if(ag<16||xp<3500)return STAGES[2];
+  if(ag<18||xp<7000)return STAGES[3];
+  return STAGES[4];
+}
+function getSP(){
+  const prev=[0,500,1500,3500,7000],st=getStage(),i=STAGES.indexOf(st);
+  const cur=Math.max(0,S.totalXP-prev[i]),tot=st.xp===99999?9999:st.xp-prev[i];
+  return{cur,tot,pct:Math.min(100,Math.round(cur/tot*100))};
+}
+function today(){return new Date().toISOString().split('T')[0];}
+
+// ════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════
+function buildCalendar(){
+  const strip = document.getElementById('calStrip');
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  strip.innerHTML = days.map(date=>{
+    const d = new Date(date+'T12:00:00');
+    const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const isToday = date===today();
+    const isDone = S.completedDays?.[date];
+    const isWeekend = d.getDay()===0||d.getDay()===6;
+    return `<div class="cal-day ${isToday?'today':''} ${isDone?'done':''}" id="calday-${date}" onclick="loadDay('${date}')">
+      <div class="cal-dow">${dows[d.getDay()]}</div>
+      <div class="cal-num">${d.getDate()}</div>
+      <div class="cal-dot"></div>
+      <div class="cal-lbl">${isWeekend?'Rest':(isDone?'Done ✓':'Today')}</div>
+    </div>`;
+  }).join('');
+  // Mark today active
+  document.getElementById('calday-'+today())?.classList.add('active');
+}
+
+function setActiveCalDay(date){
+  document.querySelectorAll('.cal-day').forEach(el=>el.classList.remove('active'));
+  document.getElementById('calday-'+date)?.classList.add('active');
+}
+
+// ════════════════════════════════════════════
+// DAILY CONTENT LOADER
+// ════════════════════════════════════════════
+async function loadDay(date){
+  _currentDate = date;
+  setActiveCalDay(date);
+  const stage = getStage();
+  const stageId = STAGES.indexOf(stage)+1;
+  const age = getAge();
+  const area = document.getElementById('homeLessonArea');
+  if(area) showLoading(area, date===today()?'Loading today\'s lesson...':'Loading lesson for '+formatDate(date));
+
+  // Also load ER if on ER page
+  if(document.getElementById('page-er').classList.contains('on')){
+    loadERForDay(date, stageId, age);
+  }
+
+  try{
+    const res = await fetch(`/api/lesson?date=${date}&stageId=${stageId}&age=${age}`);
+    if(!res.ok) throw new Error(await res.text());
+    const {lesson, erCase} = await res.json();
+    _currentLesson = lesson;
+    window._currentERCase = erCase;
+
+    if(area) renderLessonCard(lesson, date, area);
+    // Update cal dot if completed
+    if(S.completedDays?.[date]) document.getElementById('calday-'+date)?.classList.add('done');
+  }catch(err){
+    if(area) showError(area, err.message, ()=>loadDay(date));
+  }
+}
+
+async function loadERForDay(date, stageId, age){
+  const area = document.getElementById('erArea');
+  if(!area)return;
+  showLoading(area, 'Loading ER case...');
+  try{
+    const res = await fetch(`/api/lesson?date=${date}&stageId=${stageId}&age=${age}`);
+    if(!res.ok) throw new Error(await res.text());
+    const {erCase} = await res.json();
+    _erCase = erCase; _erStep = 0; _erDate = date;
+    renderERCase(area);
+  }catch(err){
+    showError(area, err.message, ()=>loadERForDay(date,stageId,age));
+  }
+}
+
+function showLoading(area, msg){
+  area.innerHTML=`<div class="loading-state"><div class="spin">🤖</div><p>${msg}</p><small>Fresh content generated by AI...</small></div>`;
+}
+
+function showError(area, msg, retry){
+  area.innerHTML=`<div style="padding:20px;background:var(--card);border-radius:14px;border:1px solid var(--border);">
+    <p style="color:var(--red);font-weight:700;margin-bottom:10px;">⚠️ ${msg||'Something went wrong'}</p>
+    <button class="btn btn-blue" onclick="this.closest('[id]');(${retry.toString()})()">Try Again 🔄</button>
+  </div>`;
+}
+
+function formatDate(d){
+  return new Date(d+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+}
+
+// ════════════════════════════════════════════
+// LESSON CARD RENDERER
+// ════════════════════════════════════════════
+function renderLessonCard(lesson, date, area){
+  const phase = S.lessonPhases?.[date] || 0;
+  const isDone = S.completedDays?.[date];
+  const isToday = date===today();
+
+  area.innerHTML=`<div class="lesson-card">
+    <div class="lc-head">
+      <div class="lc-head-left">
+        <span class="lc-icon">${lesson.icon||'🫀'}</span>
+        <div>
+          <div class="lc-title">${lesson.title}</div>
+          <div class="lc-sub">${isToday?'📅 Today':'📅 '+formatDate(date)} · Learn → Practice → Test${isDone?' · ✅ Done':''}</div>
+        </div>
+      </div>
+      ${isDone?'<span style="font-size:12px;font-weight:700;color:var(--teal);">✅ Completed</span>':'<span style="font-size:12px;font-weight:700;color:var(--blue);">+20 XP</span>'}
+    </div>
+    <div class="phase-bar">
+      ${['📖 Learn','🎮 Practice','🎯 Test'].map((p,i)=>`<div class="phase-step ${i<phase?'done':i===phase?'active':''}" onclick="setLessonPhase(${i},'${date}')">
+        <div class="pn">${p.split(' ')[0]}</div>
+        <div style="font-size:10px;letter-spacing:.4px;">${p.split(' ')[1]}</div>
+      </div>`).join('')}
+    </div>
+    <div class="phase-content" id="lessonContent-${date}"></div>
+  </div>`;
+
+  renderLessonPhase(lesson, date, phase);
+}
+
+function setLessonPhase(phase, date){
+  // Only allow going back, not skipping ahead
+  const current = S.lessonPhases?.[date]||0;
+  if(phase > current) return; // can't skip ahead
+  renderLessonPhase(_currentLesson, date, phase);
+}
+
+function renderLessonPhase(lesson, date, phase){
+  if(!lesson)return;
+  const body = document.getElementById(`lessonContent-${date}`);
+  if(!body)return;
+
+  // Update phase bar
+  document.querySelectorAll('.phase-step').forEach((el,i)=>{
+    el.className='phase-step '+(i<phase?'done':i===phase?'active':'');
+  });
+
+  if(phase===0) renderLearnPhase(lesson, date, body);
+  else if(phase===1) renderPracticePhase(lesson, date, body);
+  else renderTestPhase(lesson, date, body);
+}
+
+function renderLearnPhase(lesson, date, body){
+  const c = lesson.learn;
+  body.innerHTML=`
+    <div class="learn-block"><div class="lb-icon">${lesson.icon||'📖'}</div><div class="lb-h">${c.heading}</div><div class="lb-p">${fmt(c.body)}</div></div>
+    <div class="analogy">${fmt(c.analogy)}</div>
+    <div class="fun-fact">💡 <span>${fmt(c.fact)}</span></div>
+    <button class="btn btn-teal btn-full" onclick="advanceLesson('${date}',1)">I've read this — Let me Practice! 🎮</button>`;
+}
+
+function renderPracticePhase(lesson, date, body){
+  _practiceData = lesson.practice;
+  const q = lesson.practice;
+  body.innerHTML=`
+    <div class="practice-intro">🎮 <span>Practice — hints available! No XP penalty for wrong answers.</span></div>
+    <button class="hint-btn" onclick="this.nextElementSibling.classList.toggle('show')">💡 Show Hint</button>
+    <div class="hint-box">${q.hint||''}</div>
+    <div class="mc-q">${q.question}</div>
+    <div class="mc-opts">${(q.options||[]).map((o,i)=>`<div class="mc-opt" id="pp${i}" onclick="answerPractice(${i})">${optKey(i)}${o}</div>`).join('')}</div>
+    <div class="mc-fb" id="pracFb"></div>
+    <button class="btn btn-blue btn-full" id="pracCont" style="display:none;margin-top:12px" onclick="advanceLesson('${date}',2)">Got it! Now the Test 🎯</button>`;
+}
+
+function answerPractice(idx){
+  if(!_practiceData)return;
+  const ans=_practiceData.answer??_practiceData.ans, exp=_practiceData.explanation??_practiceData.exp;
+  document.querySelectorAll('[id^="pp"]').forEach(e=>e.style.pointerEvents='none');
+  document.getElementById('pp'+idx)?.classList.add(idx===ans?'correct':'wrong');
+  if(idx!==ans) document.getElementById('pp'+ans)?.classList.add('correct');
+  const fb=document.getElementById('pracFb');
+  if(fb){fb.className='mc-fb '+(idx===ans?'ok':'no');fb.textContent=(idx===ans?'🎉 Correct! ':'💡 Not quite! ')+exp;}
+  const cont=document.getElementById('pracCont');
+  if(cont) cont.style.display='block';
+}
+
+function renderTestPhase(lesson, date, body){
+  _testData = lesson.test;
+  const q = lesson.test;
+  body.innerHTML=`
+    <div style="background:var(--redbg);border:1px solid var(--redborder);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;color:var(--red);margin-bottom:13px;">🎯 Test — no hints! XP awarded for correct answers.</div>
+    <div class="mc-q">${q.question}</div>
+    <div class="mc-opts">${(q.options||[]).map((o,i)=>`<div class="mc-opt" id="tt${i}" onclick="answerTest(${i},'${date}',20)">${optKey(i)}${o}</div>`).join('')}</div>
+    <div class="mc-fb" id="testFb"></div>
+    <button class="btn btn-teal btn-full" id="testCont" style="display:none;margin-top:12px" onclick="completeLesson('${date}')">Complete Lesson ✅</button>`;
+}
+
+function answerTest(idx, date, xp){
+  if(!_testData)return;
+  const ans=_testData.answer??_testData.ans, exp=_testData.explanation??_testData.exp;
+  document.querySelectorAll('[id^="tt"]').forEach(e=>e.style.pointerEvents='none');
+  document.getElementById('tt'+idx)?.classList.add(idx===ans?'correct':'wrong');
+  if(idx!==ans) document.getElementById('tt'+ans)?.classList.add('correct');
+  const fb=document.getElementById('testFb');
+  if(fb){fb.className='mc-fb '+(idx===ans?'ok':'no');fb.textContent=(idx===ans?'🎉 Correct! ':'💡 Not quite! ')+exp;}
+  S.quizTotal++;
+  if(idx===ans){S.quizRight++;awardXP(xp,'🎯 Lesson test correct');}
+  else awardXP(3,'Test attempted');
+  const cont=document.getElementById('testCont');
+  if(cont) cont.style.display='block';
+  scheduleSave();
+}
+
+function advanceLesson(date, phase){
+  if(!S.lessonPhases) S.lessonPhases={};
+  S.lessonPhases[date]=phase;
+  scheduleSave();
+  renderLessonPhase(_currentLesson, date, phase);
+  document.querySelector('.lesson-card')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function completeLesson(date){
+  if(!S.completedDays) S.completedDays={};
+  if(!S.completedDays[date]){
+    S.completedDays[date]=true;
+    S.sessions++;
+    updateStreak();
+    checkBadges();
+    awardXP(20,'📚 Lesson completed');
+    spawnConfetti();
+    toast('🎉 Lesson done! +20 XP');
+    // Mark cal day as done
+    document.getElementById('calday-'+date)?.classList.add('done');
+  }
+  scheduleSave();
+  renderHome();
+  updateChips();
+}
+
+// ════════════════════════════════════════════
+// ER CASE RENDERER
+// ════════════════════════════════════════════
+function renderERCase(area){
+  if(!_erCase){area.innerHTML='<div class="loading-state"><p>Loading ER case...</p></div>';return;}
+  const step = _erCase.steps?.[_erStep];
+  const totalSteps = (_erCase.steps||[]).length;
+  const isDone = S.completedDays?.['er_'+_erDate];
+
+  if(!step){renderERDebrief(area);return;}
+
+  const dots = (_erCase.steps||[]).map((_,i)=>`<div class="er-pd ${i<_erStep?'done':i===_erStep?'active':''}"></div>`).join('');
+
+  area.innerHTML=`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <span style="font-size:28px;">${_erCase.icon||'🚨'}</span>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--red);text-transform:uppercase;">🚨 Emergency Case</div>
+          <div style="font-family:var(--H);font-size:15px;">${_erCase.title||'ER Case'}</div>
+        </div>
+        ${isDone?'<span style="margin-left:auto;font-size:12px;font-weight:700;color:var(--teal);">✅ Solved</span>':''}
+      </div>
+      <div class="er-progress">${dots}</div>
+      <div class="er-header">
+        <div class="er-badge">Step ${_erStep+1} of ${totalSteps}</div>
+        <div class="er-scenario">${_erStep===0?(_erCase.scenario||''):step.question}</div>
+      </div>
+      ${_erStep===0?`<div class="vitals-grid">${(_erCase.vitals||[]).map(v=>`<div class="vital"><div class="vl">${v.l}</div><div class="vv ${v.v?.includes?.('CRITICAL')||v.v?.includes?.('STEMI')?'crit':''}">${v.v}</div></div>`).join('')}</div>`:''}
+      <div class="er-q">${step.question}</div>
+      <div class="er-choices">${(step.choices||[]).map((ch,i)=>`<div class="er-ch" id="erch${i}" onclick="answerER(${i})"><span class="er-ch-num">${i+1}</span>${ch.t}</div>`).join('')}</div>
+      <div class="er-fb" id="erFb"></div>
+      <button class="btn btn-primary" id="erNext" style="display:none;margin-top:12px" onclick="nextERStep()">Next Step →</button>
+    </div>`;
+}
+
+function answerER(idx){
+  const step = _erCase?.steps?.[_erStep];
+  if(!step)return;
+  const ch = step.choices[idx];
+  if(!ch)return;
+  document.querySelectorAll('[id^="erch"]').forEach(e=>e.style.pointerEvents='none');
+  document.getElementById('erch'+idx)?.classList.add(ch.ok?'ok':'no');
+  const fb=document.getElementById('erFb');
+  if(fb){fb.className='er-fb '+(ch.ok?'ok':'no');fb.textContent=ch.exp||'';}
+  if(ch.ok){S.quizRight++;awardXP(15,'🚨 ER step correct');}
+  S.quizTotal++;
+  document.getElementById('erNext').style.display='block';
+  scheduleSave();
+}
+
+function nextERStep(){
+  _erStep++;
+  const totalSteps = (_erCase?.steps||[]).length;
+  if(_erStep>=totalSteps){
+    renderERDebrief(document.getElementById('erArea'));
+    return;
+  }
+  renderERCase(document.getElementById('erArea'));
+}
+
+function renderERDebrief(area){
+  if(!_erCase||!area)return;
+  const isDone = S.completedDays?.['er_'+_erDate];
+  area.innerHTML=`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);">
+      <div class="debrief"><h3>📋 Case Debrief</h3><p>${fmt(_erCase.debrief||'Well done!')}</p></div>
+      ${!isDone?`<button class="btn btn-teal btn-full" onclick="completeERCase('${_erDate||today()}')">Case Solved! +30 XP 🏆</button>`:'<div style="text-align:center;color:var(--teal);font-weight:700;padding:12px;">✅ Case Completed!</div>'}
+    </div>`;
+}
+
+function completeERCase(date){
+  const key='er_'+date;
+  if(!S.completedDays) S.completedDays={};
+  if(!S.completedDays[key]){
+    S.completedDays[key]=true;
+    S.sessions++;S.casesSolved++;
+    updateStreak();checkBadges();
+    awardXP(30,'🚨 ER Case solved');
+    spawnConfetti();toast('🏆 Case solved! +30 XP');
+  }
+  scheduleSave();renderHome();updateChips();
+}
+
+// ════════════════════════════════════════════
+// HOME
+// ════════════════════════════════════════════
+function renderHome(){
+  const st=getStage(),sp=getSP();
+  document.getElementById('wName').textContent='Malik';
+  document.getElementById('wStage').textContent=st.name;
+  document.getElementById('wAgeRange').textContent=st.age;
+  const msgs=['Every session builds your foundation — no pressure, just progress! 🫀','You\'re doing amazing — keep going!','Future cardiologists learn step by step. Today is your day!'];
+  document.getElementById('wMsg').textContent=msgs[S.sessions%msgs.length];
+  document.getElementById('hSess').textContent=S.sessions;
+  document.getElementById('hStr').textContent=S.streak;
+  document.getElementById('hAcc').textContent=S.quizTotal>0?Math.round(S.quizRight/S.quizTotal*100)+'%':'—';
+  document.getElementById('hCases').textContent=S.casesSolved;
+  document.getElementById('hXPLbl').textContent=`${sp.cur} / ${sp.tot} XP`;
+  setTimeout(()=>document.getElementById('hXPBar').style.width=sp.pct+'%',200);
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tnav').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id)?.classList.add('on');
+  if(btn) btn.classList.add('on');
+  if(id==='home'){renderHome();if(!_currentLesson&&_currentDate)loadDay(_currentDate||today());}
+  if(id==='tutor') initTutor();
+  if(id==='er'){
+    const stage=getStage(), stageId=STAGES.indexOf(stage)+1;
+    loadERForDay(_currentDate||today(),stageId,getAge());
+  }
+  if(id==='badges') renderBadges();
+  if(id==='progress') renderProgress();
+}
+
+// ════════════════════════════════════════════
+// AI TUTOR
+// ════════════════════════════════════════════
+let tutorReady=false;
+const QUICK_TOPICS_BY_STAGE=[
+  ['Heart chambers','Blood types','What is a pulse?','Why exercise helps','Heart valves','ECG intro'],
+  ['Coronary arteries','Blood pressure','ECG basics','Atherosclerosis','Heart failure intro','Electrolytes'],
+  ['Cardiac action potential','Beta-blockers','Troponin','Echocardiography','STEMI vs NSTEMI','Statins'],
+  ['ECG interpretation','PCI procedure','ACE inhibitors','Canadian guidelines','Cardiogenic shock','AF management'],
+  ['Haemodynamics','Cardiac genetics','Heart transplant','AI in cardiology','Cardio-oncology','Clinical trials'],
+];
+
+function initTutor(){
+  renderTutorSkills();renderTutorTopics();
+  if(!tutorReady){
+    tutorReady=true;
+    const stage=getStage(),age=getAge();
+    addChatMsg('ai',`Hey Malik! 👋 I'm **Dr. AI**, your personal medical tutor.\n\nYou're **${age} years old** heading towards cardiology — amazing! 🫀 I'm at Stage ${STAGES.indexOf(stage)+1}: **${stage.name}** level for you right now.\n\nAsk me anything, or just say **"Teach me something!"** to get started.`);
+  }
+}
+
+function renderTutorSkills(){
+  const el=document.getElementById('tutorSkills');
+  if(!el)return;
+  el.innerHTML=SKILLS.map(s=>`<div class="sk-row"><span style="font-size:13px;">${s.icon}</span><div class="sk-bar"><div class="sk-fill" style="width:${S.skills[s.name]||5}%;background:${s.color}"></div></div><span class="sk-pct">${S.skills[s.name]||5}%</span></div>`).join('');
+}
+
+function renderTutorTopics(){
+  const el=document.getElementById('quickTopics');
+  if(!el)return;
+  const idx=Math.min(STAGES.indexOf(getStage()),QUICK_TOPICS_BY_STAGE.length-1);
+  const topics=QUICK_TOPICS_BY_STAGE[idx];
+  el.innerHTML=topics.map(t=>`<span class="topic-chip" onclick="askTopic('${t.replace(/'/g,"\\'")}')"> ${t}</span>`).join('');
+}
+
+function addChatMsg(role,text,animate=true){
+  const el=document.getElementById('chatMsgs');
+  document.getElementById('chatTyping')?.remove();
+  const div=document.createElement('div');
+  div.className=`msg msg-${role}`;
+  if(!animate)div.style.animation='none';
+  const formatted=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em style="color:var(--gold);font-style:normal;font-weight:600">$1</em>').replace(/\n/g,'<br>').replace(/•/g,'<br>•');
+  div.innerHTML=`<div class="msg-av">${role==='ai'?'🩺':'😊'}</div><div class="msg-bubble">${formatted}</div>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+}
+
+function showTyping(){
+  const el=document.getElementById('chatMsgs');
+  const div=document.createElement('div');div.id='chatTyping';div.className='msg msg-ai';
+  div.innerHTML=`<div class="msg-av">🩺</div><div class="msg-bubble" style="display:flex;gap:5px;align-items:center;">${[0,150,300].map(d=>`<div class="typing-dot" style="animation-delay:${d}ms"></div>`).join('')}</div>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+}
+
+function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function askTopic(t){document.getElementById('chatInp').value=`Teach me about: ${t}`;sendChat();}
+
+async function sendChat(){
+  const inp=document.getElementById('chatInp');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  addChatMsg('user',text);
+  chatHistory.push({role:'user',content:text});
+  chatMsgCount++;
+  document.getElementById('chatMsgCount').textContent=chatMsgCount;
+  showTyping();
+
+  try{
+    const stage=getStage();
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        messages:chatHistory.slice(-14),
+        age:getAge(),
+        stage:STAGES.indexOf(stage)+1,
+        stageName:stage.name
+      })
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error);
+    const reply=data.reply;
+    document.getElementById('chatTyping')?.remove();
+    addChatMsg('ai',reply);
+    chatHistory.push({role:'ai',content:reply});
+    if(chatHistory.length>40)chatHistory=chatHistory.slice(-40);
+    const xpGain=Math.floor(Math.random()*5)+4;
+    chatXPCount+=xpGain;
+    document.getElementById('chatXP').textContent=chatXPCount;
+    awardXP(xpGain,'🤖 AI Tutor');
+    SKILLS.forEach(sk=>{if(reply.toLowerCase().includes(sk.name.toLowerCase())){S.skills[sk.name]=Math.min(99,(S.skills[sk.name]||5)+1);}});
+    S.skills['Cardiology']=Math.min(99,(S.skills['Cardiology']||10)+1);
+    S.sessions++;updateStreak();
+    scheduleSave();updateChips();renderTutorSkills();
+  }catch(err){
+    document.getElementById('chatTyping')?.remove();
+    addChatMsg('ai',`⚠️ Connection issue — ${err.message}`);
+  }
+}
+
+// ════════════════════════════════════════════
+// PROGRESS
+// ════════════════════════════════════════════
+function renderProgress(){
+  const sp=getSP();
+  const acc=S.quizTotal>0?Math.round(S.quizRight/S.quizTotal*100):0;
+  const strP=Math.min(100,Math.round(S.streak/30*100));
+  setTimeout(()=>{
+    setRing('rStg',sp.pct);document.getElementById('rStgV').textContent=sp.pct+'%';
+    setRing('rAcc',acc);document.getElementById('rAccV').textContent=S.quizTotal>0?acc+'%':'—';
+    setRing('rStr',strP);document.getElementById('rStrV').textContent=S.streak;
+  },80);
+  document.getElementById('pgSk').innerHTML=SKILLS.map(s=>`<div class="sk-row"><span style="font-size:14px;">${s.icon}</span><div class="sk-bar" style="flex:2;"><div class="sk-fill" style="width:${S.skills[s.name]||5}%;background:${s.color}"></div></div><span style="font-size:12px;color:var(--muted);font-weight:700;">${S.skills[s.name]||5}%</span><span style="font-size:12px;color:var(--text2);font-weight:600;flex:1;margin-left:8px;">${s.name}</span></div>`).join('');
+  const log=[...(S.log||[])].reverse().slice(0,15);
+  document.getElementById('pgLog').innerHTML=log.length?log.map(l=>`<div class="log-item"><span style="font-size:16px;">${l.icon||'📚'}</span><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${l.label}</div><div style="font-size:11px;color:var(--muted);">${l.date}</div></div><span style="font-size:13px;font-weight:800;color:var(--gold);">+${l.xp}</span></div>`).join(''):`<div style="padding:20px;text-align:center;color:var(--muted);">No activity yet — start your first lesson! 🚀</div>`;
+}
+
+function setRing(id,pct){const el=document.getElementById(id);if(el)el.style.strokeDashoffset=138-(pct/100)*138;}
+
+// ════════════════════════════════════════════
+// BADGES
+// ════════════════════════════════════════════
+function checkBadges(){
+  const prev=S.earnedBadges?.length||0;
+  if(!S.earnedBadges)S.earnedBadges=[];
+  ALL_BADGES.forEach(b=>{
+    if(!S.earnedBadges.includes(b.id)&&b.check(S)){
+      S.earnedBadges.push(b.id);
+      setTimeout(()=>toast(`🏆 Badge unlocked: ${b.name}!`),600);
+    }
+  });
+  if(S.earnedBadges.length>prev)spawnConfetti();
+}
+
+function renderBadges(){
+  const rank=RANKS.reduce((r,rk)=>S.totalXP>=rk.xp?rk:r,RANKS[0]);
+  document.getElementById('rankDisplay').innerHTML=`<div class="rank-display"><span class="rank-icon">${rank.icon}</span><div class="rank-info"><h2>${rank.title}</h2><p>${S.totalXP} total XP</p><div class="rank-next">${rank.next}</div></div></div>`;
+  const rankHtml=`<div style="margin-bottom:18px;"><div style="font-family:var(--H);font-size:15px;margin-bottom:12px;">🩺 Doctor Rank</div><div class="badges-grid">${RANKS.map(r=>{const earned=S.totalXP>=r.xp;return `<div class="badge-item${earned?' earned':''}"><span class="bi">${r.icon}</span><div class="bn">${r.title}</div><div class="bd">${r.xp} XP</div></div>`;}).join('')}</div></div>`;
+  const achHtml=`<div><div style="font-family:var(--H);font-size:15px;margin-bottom:12px;">🏅 Achievements</div><div class="badges-grid">${ALL_BADGES.map(b=>{const earned=(S.earnedBadges||[]).includes(b.id);return `<div class="badge-item${earned?' earned':''}"><span class="bi">${b.icon}</span><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>`;}).join('')}</div></div>`;
+  document.getElementById('badgesContent').innerHTML=rankHtml+achHtml;
+}
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function awardXP(n,label){
+  S.totalXP=(S.totalXP||0)+n;
+  if(!S.log)S.log=[];
+  S.log.push({icon:n>=20?'🎯':'💬',label,date:new Date().toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}),xp:n});
+  if(S.log.length>80)S.log=S.log.slice(-80);
+  showXPPop(n);
+}
+
+function showXPPop(n){const el=document.getElementById('xpPop');el.textContent=`+${n} XP 🎉`;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+
+function updateStreak(){
+  const t=today();
+  if(S.lastDate!==t){
+    const yest=new Date(Date.now()-86400000).toISOString().split('T')[0];
+    S.streak=S.lastDate===yest?(S.streak||0)+1:1;
+    S.lastDate=t;
+  }
+}
+
+function updateChips(){
+  document.getElementById('tcStr').textContent=S.streak||0;
+  document.getElementById('tcXP').textContent=S.totalXP||0;
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+
+function fmt(s){return(s||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');}
+
+function optKey(i){return`<span class="opt-k">${['A','B','C','D'][i]}</span>`;}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+function spawnConfetti(){
+  const c=document.getElementById('confetti');
+  const colors=['#D93251','#1A6FD4','#0A8A70','#B8760A','#6B4FD8','#FF6B8A','#00C9A7'];
+  for(let i=0;i<50;i++){
+    const el=document.createElement('div');el.className='conf';
+    el.style.cssText=`left:${Math.random()*100}%;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    c.appendChild(el);setTimeout(()=>el.remove(),(3+Math.random()*2)*1000);
+  }
+}
+
+// Start app
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
